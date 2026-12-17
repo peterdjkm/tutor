@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
-import desktopImg from "../public/desktop-screenshot.png";
-import mobileImg from "../public/screenshot-mobile.png";
 import InitialInputArea from "./InitialInputArea";
 import { defaultSuggestions, getRandomSuggestions } from "@/utils/utils";
 
@@ -97,30 +95,6 @@ const Hero: FC<THeroProps> = ({
                 />
               ))}
         </div>
-        <p className="text-center text-sm font-light leading-[normal] text-[#1B1B16]">
-          Fully open source!{" "}
-          <span className="text-sm font-medium underline">
-            <a
-              href="https://github.com/Nutlope/llamatutor"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Star it on Github.
-            </a>
-          </span>
-        </p>
-      </div>
-      <div className="mx-auto max-w-7xl">
-        <Image
-          src={desktopImg}
-          alt="hero"
-          className="my-32 max-w-full max-lg:hidden"
-        />
-        <Image
-          src={mobileImg}
-          alt="hero"
-          className="my-5 max-w-full lg:hidden"
-        />
       </div>
     </>
   );
