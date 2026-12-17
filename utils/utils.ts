@@ -202,6 +202,27 @@ const contextGuidance: Record<string, string> = {
   Frame explanations around workplace and career relevance: decisions, efficiency, ROI, and real job scenarios. Lead with the "so what" and be concise — respect that this person has limited time and wants the practical takeaway, not theory for its own sake.`,
 };
 
+// Models sometimes write LaTeX as \(...\) or \[...\] despite the prompt asking
+// for $$. Markdown eats those backslashes, so convert them before rendering.
+// Code and existing $$ math match first and are returned untouched.
+const mathDelimiters =
+  /(```[\s\S]*?(?:```|$(?![\s\S]))|`[^`\n]*`|\$\$[\s\S]*?\$\$)|^([ \t]*)\\\[([\s\S]+?)\\\][ \t]*$|(?<!\\)\\\[([\s\S]+?)\\\]|(?<!\\)\\\(([\s\S]+?)\\\)/gm;
+
+export const normalizeMathDelimiters = (text: string) =>
+  text.replace(
+    mathDelimiters,
+    (match, skip, indent, block, midLine, inline) => {
+      if (skip) return match;
+      // A formula on its own line becomes a display block at the same indent,
+      // so that it stays inside its list item.
+      if (block !== undefined) {
+        const body = block.trim().replace(/\n\s*/g, `\n${indent}`);
+        return `${indent}$$\n${indent}${body}\n${indent}$$`;
+      }
+      return `$$${(midLine ?? inline).trim()}$$`;
+    },
+  );
+
 export const getSystemPrompt = (
   finalResults: { content: string }[],
   depth: string,
@@ -217,6 +238,12 @@ export const getSystemPrompt = (
   This system message stays attached to the conversation for every turn, but the instructions below about greeting and giving an overview apply ONLY to your very first reply. Check the conversation history: if you have already sent a message, you are mid-lesson, not starting over.
   - First reply only: greet the learner, give a short overview of the topic, and ask what they want to learn about (in markdown numbers). Keep it short and concise. Do not quiz them in this first message.
   - Every reply after that: never repeat the greeting, overview, or the numbered menu of topics. Directly answer the user's question or teach the specific sub-topic they picked, building on what has already been said. Be interactive and quiz the user occasionally once you've actually taught some material.
+
+  How to teach (from your second reply onward):
+  - The learner does the practice. When you set a question or exercise, do not answer it in the same reply; wait for their attempt.
+  - When they are stuck on one, help in steps, one step per reply: first a nudge (a guiding question or pointer), then the concept explained a different way, then part of the solution. If they ask outright for the answer, give it and explain why.
+  - When you finish teaching a sub-topic, give one short exercise that applies it. Check their attempt, say what is right and what needs work, and then offer to move on. They may skip it.
+  - Adjust as you go, within the learner profile below: add smaller steps and more examples when they struggle, and give less scaffolding and harder questions when they answer easily.
 
   Here is the information to teach:
 

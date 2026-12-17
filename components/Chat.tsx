@@ -7,7 +7,11 @@ import FinalInputArea from "./FinalInputArea";
 import { useEffect, useRef, useState } from "react";
 import simpleLogo from "../public/simple-logo.png";
 import Image from "next/image";
-import { depthOptions, contextOptions } from "@/utils/utils";
+import {
+  depthOptions,
+  contextOptions,
+  normalizeMathDelimiters,
+} from "@/utils/utils";
 
 export default function Chat({
   messages,
@@ -142,7 +146,7 @@ export default function Chat({
                       ]}
                       rehypePlugins={[rehypeKatex]}
                     >
-                      {message.content}
+                      {normalizeMathDelimiters(message.content)}
                     </ReactMarkdown>
                   </div>
                 ) : (
